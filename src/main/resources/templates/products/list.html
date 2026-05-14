@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechGear - Product List</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <h1>TechGear Products</h1>
+
+    <div class="search-bar">
+        <a th:href="@{/products/add}" class="btn btn-primary">Add New Product</a>
+        <form th:action="@{/products/search}" method="get" style="display: flex; gap: 0.5rem; flex: 1;">
+            <input type="text" name="keyword" placeholder="Search by name..." th:value="${keyword}">
+            <button type="submit" class="btn btn-outline">Search</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>Product Name</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Category</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${productPage.content}">
+                <td th:text="${p.name}">Product Name</td>
+                <td th:text="${'$' + p.price}">$0.00</td>
+                <td>
+                    <span class="badge" th:text="${p.stock + ' in stock'}">0</span>
+                </td>
+                <td th:text="${p.category}">Category</td>
+            </tr>
+            <tr th:if="${productPage.empty}">
+                <td colspan="4" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                    No products found.
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <div class="pagination" th:if="${productPage.totalPages > 0}">
+            <a th:if="${productPage.hasPrevious()}" 
+               th:href="@{/products(page=${productPage.number - 1})}" 
+               class="btn btn-outline">Previous</a>
+            
+            <a th:each="i : ${#numbers.sequence(0, productPage.totalPages - 1)}"
+               th:href="@{/products(page=${i})}"
+               th:text="${i + 1}"
+               th:class="${i == productPage.number ? 'active' : ''}">1</a>
+
+            <a th:if="${productPage.hasNext()}" 
+               th:href="@{/products(page=${productPage.number + 1})}" 
+               class="btn btn-outline">Next</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

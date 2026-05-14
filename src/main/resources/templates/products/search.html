@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechGear - Search Results</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Search Results</h1>
+
+    <div class="card" style="margin-bottom: 2rem; padding: 1.5rem;">
+        <form th:action="@{/products/search}" method="get" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: end;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="keyword">Keyword</label>
+                <input type="text" id="keyword" name="keyword" placeholder="Name..." th:value="${keyword}">
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="searchCategory">Category</label>
+                <select id="searchCategory" name="category" title="Filter by category">
+                    <option value="">All Categories</option>
+                    <option value="GPU" th:selected="${category == 'GPU'}">GPU</option>
+                    <option value="CPU" th:selected="${category == 'CPU'}">CPU</option>
+                    <option value="RAM" th:selected="${category == 'RAM'}">RAM</option>
+                    <option value="Motherboard" th:selected="${category == 'Motherboard'}">Motherboard</option>
+                    <option value="SSD" th:selected="${category == 'SSD'}">SSD</option>
+                    <option value="Laptop" th:selected="${category == 'Laptop'}">Laptop</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="minPrice">Min Price</label>
+                <input type="number" id="minPrice" name="minPrice" placeholder="0" th:value="${minPrice}">
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="maxPrice">Max Price</label>
+                <input type="number" id="maxPrice" name="maxPrice" placeholder="9999" th:value="${maxPrice}">
+            </div>
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a th:href="@{/products}" class="btn btn-outline" style="text-align: center;">Reset</a>
+        </form>
+    </div>
+
+    <p style="color: var(--text-muted); margin-bottom: 1rem;">
+        Showing results for: <strong th:text="${keyword}" style="color: var(--text-main);">keyword</strong>
+    </p>
+
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Product Name</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Category</th>
+                <th>Created At</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${searchResult.content}">
+                <td th:text="${p.id}">1</td>
+                <td th:text="${p.name}">Product Name</td>
+                <td th:text="${'$' + p.price}">$0.00</td>
+                <td>
+                    <span class="badge" th:text="${p.stock + ' in stock'}">0</span>
+                </td>
+                <td th:text="${p.category}">Category</td>
+                <td th:text="${#temporals.format(p.createdAt, 'yyyy-MM-dd HH:mm')}">Date</td>
+            </tr>
+            <tr th:if="${searchResult.empty}">
+                <td colspan="6" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                    No products matching your search.
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <div class="pagination" th:if="${searchResult.totalPages > 0}">
+            <a th:if="${searchResult.hasPrevious()}" 
+               th:href="@{/products/search(keyword=${keyword}, category=${category}, minPrice=${minPrice}, maxPrice=${maxPrice}, page=${searchResult.number - 1})}" 
+               class="btn btn-outline">Previous</a>
+            
+            <a th:each="i : ${#numbers.sequence(0, searchResult.totalPages - 1)}"
+               th:href="@{/products/search(keyword=${keyword}, category=${category}, minPrice=${minPrice}, maxPrice=${maxPrice}, page=${i})}"
+               th:text="${i + 1}"
+               th:class="${i == searchResult.number ? 'active' : ''}">1</a>
+
+            <a th:if="${searchResult.hasNext()}" 
+               th:href="@{/products/search(keyword=${keyword}, category=${category}, minPrice=${minPrice}, maxPrice=${maxPrice}, page=${searchResult.number + 1})}" 
+               class="btn btn-outline">Next</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
